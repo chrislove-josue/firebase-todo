@@ -1,8 +1,5 @@
 // Login.jsx
-// Formulaire de connexion / inscription avec email et mot de passe.
-// On utilise un état "mode" pour éviter le piège classique : cliquer sur
-// "Créer un compte" en pensant se connecter, ce qui crée un NOUVEL utilisateur
-// (donc un nouvel uid) et fait "disparaître" les données de l'ancien compte.
+// Formulaire de connexion / inscription / réinitialisation, stylé avec Tailwind.
 
 import { useState } from "react";
 import {
@@ -17,7 +14,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState("");
-  const [message, setMessage] = useState(""); // message de succès (ex: email envoyé)
+  const [message, setMessage] = useState("");
   const [chargement, setChargement] = useState(false);
 
   const gererSoumission = async (e) => {
@@ -31,15 +28,11 @@ export default function Login() {
       } else if (mode === "inscription") {
         await createUserWithEmailAndPassword(auth, email, motDePasse);
       } else if (mode === "reinitialisation") {
-        // Envoie un email contenant un lien pour choisir un nouveau mot de passe.
-        // Ce lien est généré et géré entièrement par Firebase (page hébergée par défaut).
         await sendPasswordResetEmail(auth, email);
         setMessage(
-          "Email envoyé. Vérifie ta boîte de réception (et tes spams) pour réinitialiser ton mot de passe."
+          "Email envoyé. Vérifie ta boîte de réception (et tes spams)."
         );
       }
-      // Pas besoin de rediriger manuellement pour la connexion/inscription :
-      // AuthContext détecte automatiquement le changement via onAuthStateChanged
     } catch (err) {
       setErreur(traduireErreur(err.code));
     } finally {
@@ -54,79 +47,126 @@ export default function Login() {
   };
 
   return (
-    <div style={{ maxWidth: 320, margin: "40px auto" }}>
-      <h2>{titres[mode]}</h2>
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+      <div className="w-full max-w-sm">
+        {/* En-tête */}
+        <div className="mb-8 text-center">
+          <h1 className="text-xl font-semibold text-slate-900">
+            {titres[mode]}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {mode === "connexion" && "Accède à tes tâches"}
+            {mode === "inscription" && "Quelques secondes suffisent"}
+            {mode === "reinitialisation" &&
+              "On t'envoie un lien pour repartir"}
+          </p>
+        </div>
 
-      <form onSubmit={gererSoumission}>
-        <input
-          type="email"
-          placeholder="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{ display: "block", width: "100%", marginBottom: 8 }}
-        />
-
-        {/* Le mot de passe n'a pas de sens en mode réinitialisation :
-            on demande juste l'email pour recevoir le lien */}
-        {mode !== "reinitialisation" && (
+        {/* Carte */}
+        <form
+          onSubmit={gererSoumission}
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Email
+          </label>
           <input
-            type="password"
-            placeholder="mot de passe"
-            value={motDePasse}
-            onChange={(e) => setMotDePasse(e.target.value)}
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
-            style={{ display: "block", width: "100%", marginBottom: 8 }}
+            placeholder="toi@exemple.com"
+            className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
           />
-        )}
 
-        {erreur && <p style={{ color: "red" }}>{erreur}</p>}
-        {message && <p style={{ color: "green" }}>{message}</p>}
+          {mode !== "reinitialisation" && (
+            <>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                Mot de passe
+              </label>
+              <input
+                type="password"
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+                required
+                placeholder="••••••••"
+                className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+              />
+            </>
+          )}
 
-        <button type="submit" disabled={chargement} style={{ width: "100%" }}>
-          {chargement
-            ? "..."
-            : mode === "connexion"
-            ? "Se connecter"
-            : mode === "inscription"
-            ? "Créer mon compte"
-            : "Envoyer le lien de réinitialisation"}
-        </button>
-      </form>
+          {erreur && (
+            <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+              {erreur}
+            </p>
+          )}
+          {message && (
+            <p className="mb-4 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-700">
+              {message}
+            </p>
+          )}
 
-      <p style={{ marginTop: 12 }}>
-        {mode === "connexion" && (
-          <>
-            Pas encore de compte ?{" "}
-            <button onClick={() => setMode("inscription")}>
-              Créer un compte
-            </button>
-            <br />
-            <button
-              onClick={() => setMode("reinitialisation")}
-              style={{ marginTop: 8 }}
-            >
-              Mot de passe oublié ?
-            </button>
-          </>
-        )}
-        {mode === "inscription" && (
-          <>
-            Déjà un compte ?{" "}
-            <button onClick={() => setMode("connexion")}>Se connecter</button>
-          </>
-        )}
-        {mode === "reinitialisation" && (
-          <button onClick={() => setMode("connexion")}>
-            ← Retour à la connexion
+          <button
+            type="submit"
+            disabled={chargement}
+            className="w-full rounded-lg bg-teal-700 py-2.5 text-sm font-medium text-white transition hover:bg-teal-800 disabled:opacity-60"
+          >
+            {chargement
+              ? "Un instant..."
+              : mode === "connexion"
+              ? "Se connecter"
+              : mode === "inscription"
+              ? "Créer mon compte"
+              : "Envoyer le lien"}
           </button>
-        )}
-      </p>
+        </form>
+
+        {/* Liens secondaires */}
+        <div className="mt-4 text-center text-sm text-slate-600">
+          {mode === "connexion" && (
+            <div className="space-y-2">
+              <p>
+                Pas encore de compte ?{" "}
+                <button
+                  onClick={() => setMode("inscription")}
+                  className="font-medium text-teal-700 hover:underline"
+                >
+                  Créer un compte
+                </button>
+              </p>
+              <button
+                onClick={() => setMode("reinitialisation")}
+                className="text-slate-500 hover:text-slate-700 hover:underline"
+              >
+                Mot de passe oublié ?
+              </button>
+            </div>
+          )}
+          {mode === "inscription" && (
+            <p>
+              Déjà un compte ?{" "}
+              <button
+                onClick={() => setMode("connexion")}
+                className="font-medium text-teal-700 hover:underline"
+              >
+                Se connecter
+              </button>
+            </p>
+          )}
+          {mode === "reinitialisation" && (
+            <button
+              onClick={() => setMode("connexion")}
+              className="font-medium text-teal-700 hover:underline"
+            >
+              ← Retour à la connexion
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
-// Petite fonction pour rendre les messages d'erreur Firebase plus lisibles
 function traduireErreur(code) {
   switch (code) {
     case "auth/invalid-email":
