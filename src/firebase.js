@@ -6,6 +6,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBvm69tnHo4ZYwiOBT6JYeEfvJ7eI9i-ZA",
@@ -19,6 +20,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// On exporte "auth" et "db" pour pouvoir les importer partout ailleurs dans l'app
+// On exporte "auth", "db" et "storage" pour pouvoir les importer partout ailleurs dans l'app
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
