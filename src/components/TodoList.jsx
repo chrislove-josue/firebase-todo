@@ -94,7 +94,7 @@ export default function TodoList() {
             </h1>
             <p className="text-sm text-slate-500">
               {restantes === 0
-                ? "Tout est fait 🎉"
+                ? "Veuillez créer votre première tâche."
                 : `${restantes} tâche${restantes > 1 ? "s" : ""} restante${
                     restantes > 1 ? "s" : ""
                   }`}
