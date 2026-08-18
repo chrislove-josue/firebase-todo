@@ -28,7 +28,7 @@ export default function TodoList() {
   const [filtre, setFiltre] = useState("toutes"); // "toutes" | "actives" | "terminees"
   const [dernierDoc, setDernierDoc] = useState(null);
   const [plusDeTaches, setPlusDeTaches] = useState(false);
-  const TAILLE_PAGE = 10;
+  const TAILLE_PAGE = 5;
 
   useEffect(() => {
     let q;
