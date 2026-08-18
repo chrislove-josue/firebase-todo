@@ -4,7 +4,7 @@ const { getFirestore } = require("firebase-admin/firestore");
 
 initializeApp();
 
-const MAX_TACHES = 20;
+const MAX_TACHES = 5;
 
 exports.verifierLimite = onDocumentCreated("taches/{tacheId}", async (event) => {
   const data = event.data.data();
